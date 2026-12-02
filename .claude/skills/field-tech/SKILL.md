@@ -18,6 +18,27 @@ The user is a field technician. Their phone runs Kali Linux NetHunter. The phone
 2. On the phone, before arriving: charge the device, make sure the Wi-Fi adapter used for monitoring is connected, and confirm the tool list you plan to use.
 3. Bring: an Ethernet cable and an adapter for the phone, a spare PoE injector if cameras are involved, the alarm panel's manual or app login (owned by the client, used with their consent), and the client's existing network diagram if they have one.
 
+## Device setup
+
+The assistant reaches a phone only through Tailscale (tailnet) and SSH. Both must be set up on the phone by the user; the assistant cannot install apps on it.
+
+### Personal phone (Samsung S26 Ultra, no root)
+1. Install Termux (from F-Droid or the Termux GitHub releases, not an old Play Store build) and Tailscale from the Play Store.
+2. Sign in to Tailscale with the same account as the other tailnet devices.
+3. In Termux: `pkg install openssh tailscale` (or the Tailscale app's own VPN if the package is unavailable), then `passwd` to set a password for the Termux user, and `sshd` to start the SSH server (default port 8022).
+4. Add the assistant's public key to `~/.ssh/authorized_keys` (chmod 600 on the file, 700 on `~/.ssh`).
+5. Note the phone's tailnet address (`100.x.y.z`) and the SSH port, and send them to the assistant.
+6. Useful tools without root: `ping`, `mtr`, `dig`, `nmap`, `iperf3`, Fing and Wi-Fi Analyzer for Wi-Fi, signal and channels. Radio monitor mode is not available without root.
+
+### Dedicated tools phone (Samsung Note 10+, rooted, Kali NetHunter)
+1. Confirm NetHunter's SSH server is running (port 22 or the one set in NetHunter).
+2. Sign in to Tailscale on the phone with the same account.
+3. Add the assistant's public key to `~/.ssh/authorized_keys` inside the Kali chroot.
+4. Send the tailnet address, the SSH port and the username to the assistant.
+5. Radio tools (monitor mode, injection) work only here, and only with a Wi-Fi adapter that supports monitor mode.
+
+Keep the personal phone out of client networks when possible. Root on a personal device is not needed for field diagnostics.
+
 ## Typical flows
 
 ### Wi-Fi coverage / quality
